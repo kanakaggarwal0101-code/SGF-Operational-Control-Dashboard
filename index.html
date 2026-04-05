@@ -1,0 +1,2236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saarthi Grameen Finance — Operations Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f7f5;
+    --surface: #ffffff;
+    --surface2: #f0f4f0;
+    --border: #d6e4d6;
+    --border2: #b8d4b8;
+    --accent: #1a6b2e;
+    --accent2: #228b3b;
+    --accent-soft: rgba(26,107,46,0.08);
+    --gold: #d4a017;
+    --green: #1a6b2e;
+    --green-soft: rgba(26,107,46,0.08);
+    --green-light: #e8f5e9;
+    --yellow: #c8890a;
+    --yellow-solid: #f5a623;
+    --yellow-soft: rgba(245,166,35,0.12);
+    --yellow-light: #fff8e1;
+    --red: #c0392b;
+    --red-soft: rgba(192,57,43,0.08);
+    --text: #1a2a1a;
+    --text2: #3d5c3d;
+    --text3: #7a9a7a;
+    --nav-bg: #1a6b2e;
+    --nav-text: #ffffff;
+    --header-stripe: #f5a623;
+    --mono: 'Courier New', Courier, monospace;
+    --serif: Georgia, 'Times New Roman', serif;
+    --sans: 'Lato', Arial, Helvetica, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  /* ── TOP NAV ── */
+  .topnav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 28px;
+    height: 64px;
+    background: var(--nav-bg);
+    border-bottom: 4px solid var(--header-stripe);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  }
+  .nav-brand { display: flex; align-items: center; gap: 14px; }
+  .brand-badge {
+    width: 40px; height: 40px; background: #fff;
+    border-radius: 4px; display: flex; align-items: center; justify-content: center;
+    font-family: var(--serif); font-size: 20px; color: var(--accent); font-weight: 900;
+    border: 2px solid var(--header-stripe);
+  }
+  .brand-text { line-height: 1.15; }
+  .brand-text strong { display: block; font-size: 14px; font-weight: 700; color: #fff; letter-spacing: .2px; }
+  .brand-text span { font-size: 10px; color: rgba(255,255,255,0.72); letter-spacing: 1.2px; text-transform: uppercase; }
+  .nav-tabs { display: flex; gap: 2px; }
+  .nav-tab {
+    padding: 8px 20px; border-radius: 3px; cursor: pointer;
+    font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.78);
+    transition: all .18s; border: none;
+    background: none; letter-spacing: .2px;
+    border-bottom: 3px solid transparent;
+  }
+  .nav-tab:hover { color: #fff; background: rgba(255,255,255,0.1); }
+  .nav-tab.active { color: #fff; background: rgba(255,255,255,0.15); border-bottom-color: var(--header-stripe); }
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .nav-badge {
+    padding: 4px 12px; border-radius: 3px;
+    background: rgba(255,255,255,0.15); color: #fff;
+    font-size: 11px; font-weight: 700; font-family: var(--mono);
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+  .nav-user {
+    width: 34px; height: 34px; border-radius: 3px;
+    background: var(--header-stripe);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 900; cursor: pointer; color: #fff;
+  }
+  .live-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #6dff9a;
+    display: inline-block; margin-right: 5px;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; } 50% { opacity: .4; }
+  }
+
+  /* ── TABS ── */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── DASHBOARD ── */
+  .dash-header {
+    padding: 24px 28px 0;
+    display: flex; align-items: flex-end; justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 16px;
+    background: #fff;
+    margin-bottom: 0;
+  }
+  .dash-title { font-family: var(--sans); font-size: 22px; font-weight: 700; color: var(--accent); letter-spacing: .1px; }
+  .dash-sub { font-size: 12px; color: var(--text3); margin-top: 3px; }
+  .dash-date { font-family: var(--mono); font-size: 11px; color: var(--text3); }
+
+  /* KPI row */
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(5,1fr); gap: 14px;
+    padding: 20px 28px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .kpi-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 4px; padding: 16px 18px;
+    position: relative; overflow: hidden;
+    transition: box-shadow .18s;
+    cursor: default;
+    border-left: 4px solid var(--border);
+  }
+  .kpi-card:hover { box-shadow: 0 3px 10px rgba(26,107,46,0.12); }
+  .kpi-card::before { display: none; }
+  .kpi-card.red { border-left-color: var(--red); }
+  .kpi-card.green { border-left-color: var(--accent); }
+  .kpi-card.gold { border-left-color: var(--yellow-solid); }
+  .kpi-card.blue { border-left-color: #1a6b9e; }
+  .kpi-card.purple { border-left-color: #5a3fa0; }
+  .kpi-label { font-size: 10px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--text3); margin-bottom: 6px; }
+  .kpi-value { font-family: var(--mono); font-size: 22px; font-weight: 700; color: var(--text); }
+  .kpi-delta {
+    font-size: 11px; margin-top: 4px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .kpi-delta.up { color: var(--green); }
+  .kpi-delta.down { color: var(--red); }
+  .kpi-sub { font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+  /* grid layout */
+  .dash-grid {
+    display: grid; grid-template-columns: 2fr 1fr; gap: 16px;
+    padding: 16px 28px;
+  }
+  .dash-grid-3 {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;
+    padding: 0 28px 16px;
+  }
+  .dash-grid-full { padding: 0 28px 16px; }
+
+  .panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 4px; overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 18px; border-bottom: 2px solid var(--border);
+    background: var(--surface2);
+  }
+  .panel-title { font-size: 12px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--accent); }
+  .panel-action {
+    font-size: 11px; color: var(--accent2); cursor: pointer; font-weight: 700;
+    padding: 3px 10px; border-radius: 3px; transition: background .15s;
+    border: 1px solid var(--border2); background: #fff;
+  }
+  .panel-action:hover { background: var(--green-light); }
+  .panel-body { padding: 18px; }
+
+  /* table */
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table th {
+    font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase;
+    color: var(--accent); padding: 8px 12px 10px; text-align: left; white-space: nowrap;
+    background: var(--green-light); border-bottom: 2px solid var(--border2);
+  }
+  .data-table td {
+    padding: 10px 12px; font-size: 12.5px; color: var(--text2);
+    border-top: 1px solid var(--border);
+  }
+  .data-table tr:hover td { background: #f9fdf9; }
+  .data-table td:first-child, .data-table th:first-child { padding-left: 0; }
+  .mono { font-family: var(--mono); font-size: 12px; }
+  .tag {
+    display: inline-block; padding: 2px 8px; border-radius: 3px;
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px;
+    border: 1px solid transparent;
+  }
+  .tag-green { background: var(--green-light); color: var(--green); border-color: var(--border2); }
+  .tag-yellow { background: var(--yellow-light); color: var(--yellow); border-color: #ffe082; }
+  .tag-red { background: #fdecea; color: var(--red); border-color: #ffcdd2; }
+  .tag-blue { background: #e3f0fc; color: #1a6b9e; border-color: #b3d4ef; }
+  .tag-grey { background: #f0f0f0; color: #666; border-color: #ddd; }
+
+  /* progress bar */
+  .prog-bar {
+    height: 6px; background: var(--border); border-radius: 2px; overflow: hidden;
+    margin-top: 6px;
+  }
+  .prog-fill { height: 100%; border-radius: 2px; transition: width 1s; }
+
+  /* mini stat */
+  .mini-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mini-stat {
+    background: var(--surface2); border-radius: 3px; padding: 12px;
+    border: 1px solid var(--border);
+  }
+  .mini-stat .val { font-family: var(--mono); font-size: 18px; font-weight: 700; }
+  .mini-stat .lbl { font-size: 10px; color: var(--text3); margin-top: 3px; text-transform: uppercase; letter-spacing: .6px; }
+
+  /* nach status */
+  .nach-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--border); }
+  .nach-row:last-child { border-bottom: none; }
+  .nach-name { font-size: 13px; font-weight: 700; color: var(--text); }
+  .nach-detail { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .nach-amount { font-family: var(--mono); font-size: 13px; font-weight: 700; text-align: right; color: var(--accent); }
+  .nach-date { font-size: 10px; color: var(--text3); text-align: right; }
+
+  /* search bar */
+  .search-wrap { padding: 14px 28px; background: #fff; border-bottom: 1px solid var(--border); }
+  .search-box {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface2); border: 1px solid var(--border2);
+    border-radius: 3px; padding: 9px 14px;
+    transition: border-color .2s;
+  }
+  .search-box:focus-within { border-color: var(--accent); }
+  .search-box input {
+    background: none; border: none; outline: none;
+    font-family: var(--sans); font-size: 13px; color: var(--text); flex: 1;
+  }
+  .search-box input::placeholder { color: var(--text3); }
+  .search-icon { color: var(--text3); font-size: 14px; }
+
+  /* customer lookup results */
+  .lookup-result {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: 3px; padding: 18px; margin-top: 10px; display: none;
+    box-shadow: 0 2px 8px rgba(26,107,46,0.08);
+  }
+  .lookup-result.show { display: block; }
+  .lr-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .lr-avatar {
+    width: 42px; height: 42px; border-radius: 3px;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 16px; color: #fff;
+  }
+  .lr-name { font-size: 15px; font-weight: 700; color: var(--text); }
+  .lr-id { font-family: var(--mono); font-size: 11px; color: var(--text3); }
+  .lr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .lr-item { }
+  .lr-item .k { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .6px; }
+  .lr-item .v { font-size: 13px; font-weight: 700; margin-top: 2px; color: var(--text); }
+  .lr-item .v.mono { font-family: var(--mono); }
+
+  /* score meter */
+  .score-meter { text-align: center; padding: 10px 0; }
+  .score-ring {
+    width: 90px; height: 90px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; margin: 0 auto 8px;
+    font-family: var(--mono); font-size: 22px; font-weight: 700;
+  }
+  .score-ring.good { border: 3px solid var(--green); color: var(--green); background: var(--green-light); }
+  .score-ring.warn { border: 3px solid var(--yellow-solid); color: var(--yellow); background: var(--yellow-light); }
+  .score-ring.bad  { border: 3px solid var(--red); color: var(--red); background: #fdecea; }
+
+  /* ── LOAN ORIGINATION TAB ── */
+  .orig-layout {
+    display: grid; grid-template-columns: 260px 1fr; gap: 0;
+    min-height: calc(100vh - 68px);
+  }
+  .orig-sidebar {
+    background: var(--surface); border-right: 2px solid var(--border);
+    padding: 20px 0;
+    position: sticky; top: 68px; height: calc(100vh - 68px); overflow-y: auto;
+  }
+  .orig-sidebar-title {
+    font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase;
+    color: var(--text3); padding: 0 18px 12px; font-weight: 700;
+    border-bottom: 1px solid var(--border); margin-bottom: 8px;
+  }
+  .step-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 11px 18px; cursor: pointer; transition: background .15s;
+    position: relative; border-bottom: 1px solid var(--border);
+  }
+  .step-item:hover { background: var(--green-light); }
+  .step-item.active { background: var(--green-light); }
+  .step-item.active::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 4px; background: var(--accent);
+  }
+  .step-item.done .step-num { background: var(--green); border-color: var(--green); color: #fff; }
+  .step-num {
+    width: 22px; height: 22px; border-radius: 3px;
+    border: 2px solid var(--border2); display: flex; align-items: center;
+    justify-content: center; font-size: 11px; font-weight: 700;
+    flex-shrink: 0; margin-top: 1px;
+    transition: all .2s; color: var(--text3);
+  }
+  .step-item.active .step-num { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .step-info strong { display: block; font-size: 12.5px; font-weight: 700; color: var(--text); }
+  .step-info span { font-size: 11px; color: var(--text3); }
+  .step-check { margin-left: auto; color: var(--green); font-size: 14px; }
+
+  .orig-main { padding: 28px; background: var(--bg); }
+  .orig-step { display: none; }
+  .orig-step.active { display: block; }
+  .step-head { margin-bottom: 22px; padding-bottom: 14px; border-bottom: 2px solid var(--border); }
+  .step-head h2 { font-family: var(--sans); font-size: 18px; font-weight: 700; color: var(--accent); }
+  .step-head p { font-size: 13px; color: var(--text3); margin-top: 4px; }
+
+  /* form styles */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .form-grid-full { margin-top: 0; }
+  .form-field { margin-bottom: 0; }
+  .form-field label {
+    display: block; font-size: 11px; font-weight: 700;
+    letter-spacing: .5px; text-transform: uppercase; color: var(--text2); margin-bottom: 5px;
+  }
+  .form-field input, .form-field select, .form-field textarea {
+    width: 100%; background: #fff; border: 1px solid var(--border2);
+    border-radius: 3px; padding: 9px 12px; font-family: var(--sans);
+    font-size: 13px; color: var(--text); outline: none; transition: border-color .2s;
+    appearance: none; -webkit-appearance: none;
+  }
+  .form-field input:focus, .form-field select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(26,107,46,0.1); }
+  .form-field input::placeholder { color: var(--text3); }
+  .form-field select option { background: #fff; color: var(--text); }
+  .form-section {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 4px; padding: 18px; margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .form-section-title {
+    font-size: 12px; font-weight: 700; letter-spacing: .5px;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 14px;
+    padding-bottom: 10px; border-bottom: 2px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .form-section-icon { color: var(--accent); }
+
+  /* button */
+  .btn {
+    padding: 10px 22px; border-radius: 3px; font-family: var(--sans);
+    font-size: 13px; font-weight: 700; cursor: pointer; border: none;
+    transition: all .15s; letter-spacing: .2px;
+  }
+  .btn-primary { background: var(--accent); color: #fff; border: 2px solid var(--accent); }
+  .btn-primary:hover { background: var(--accent2); border-color: var(--accent2); }
+  .btn-secondary {
+    background: #fff; color: var(--text2);
+    border: 2px solid var(--border2);
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-ghost { background: none; color: var(--text3); border: 2px solid transparent; }
+  .btn-ghost:hover { color: var(--accent); }
+  .btn-success { background: var(--accent); color: #fff; border: 2px solid var(--accent); }
+  .btn-success:hover { background: var(--accent2); }
+  .btn-row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 22px; }
+
+  /* eKYC */
+  .ekyc-box {
+    border: 2px dashed var(--border2); border-radius: 4px; padding: 28px;
+    text-align: center; margin-bottom: 18px; transition: border-color .2s;
+    background: var(--surface2);
+  }
+  .ekyc-box.verified { border-color: var(--green); border-style: solid; background: var(--green-light); }
+  .ekyc-icon { font-size: 36px; margin-bottom: 10px; }
+  .ekyc-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+  .ekyc-sub { font-size: 12px; color: var(--text3); margin-bottom: 16px; }
+
+  /* score result */
+  .score-result-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 4px; padding: 24px; text-align: center; margin: 16px 0;
+    border-top: 4px solid var(--accent);
+  }
+  .big-score {
+    font-family: var(--mono); font-size: 64px; font-weight: 700;
+    line-height: 1;
+  }
+  .big-score.auto-approve { color: var(--green); }
+  .big-score.manual-review { color: var(--yellow); }
+  .score-label { font-size: 12px; color: var(--text3); margin-top: 6px; text-transform: uppercase; letter-spacing: 1px; }
+  .score-breakdown { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-top: 20px; }
+  .sb-item { text-align: left; }
+  .sb-k { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .6px; }
+  .sb-v { font-family: var(--mono); font-size: 14px; margin-top: 3px; font-weight: 700; }
+  .sb-bar { height: 4px; background: var(--border); border-radius: 2px; margin-top: 6px; }
+  .sb-fill { height: 100%; border-radius: 2px; background: var(--green); }
+
+  /* nach setup */
+  .nach-setup { border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+  .nach-row-2 {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 15px; border-bottom: 1px solid var(--border);
+  }
+  .nach-row-2:last-child { border-bottom: none; }
+  .nach-row-2 .lbl { font-size: 12px; color: var(--text2); font-weight: 700; }
+  .nach-row-2 .val { font-family: var(--mono); font-size: 12px; color: var(--text); }
+
+  /* toggle */
+  .toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .toggle input { display: none; }
+  .toggle-track {
+    width: 38px; height: 20px; border-radius: 3px; background: var(--border2);
+    position: relative; transition: background .2s;
+  }
+  .toggle input:checked ~ .toggle-track { background: var(--green); }
+  .toggle-thumb {
+    position: absolute; top: 3px; left: 3px;
+    width: 14px; height: 14px; border-radius: 2px;
+    background: #fff; transition: transform .2s;
+  }
+  .toggle input:checked ~ .toggle-track .toggle-thumb { transform: translateX(18px); }
+  .toggle-lbl { font-size: 12px; color: var(--text2); font-weight: 700; }
+
+  /* confirmation */
+  .confirm-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 4px; padding: 24px; margin-bottom: 16px;
+    border-top: 4px solid var(--accent);
+  }
+  .confirm-header { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .confirm-icon { font-size: 24px; }
+  .confirm-title { font-size: 16px; font-weight: 700; color: var(--accent); }
+  .confirm-sub { font-size: 12px; color: var(--text3); }
+  .confirm-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+  .cg-item .k { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .6px; }
+  .cg-item .v { font-size: 13px; font-weight: 700; margin-top: 3px; color: var(--text); }
+  .confirm-divider { height: 1px; background: var(--border); margin: 18px 0; }
+
+  /* alerts */
+  .alert {
+    padding: 11px 15px; border-radius: 3px; font-size: 12px; margin-bottom: 14px;
+    display: flex; align-items: flex-start; gap: 8px; font-weight: 400;
+  }
+  .alert-green { background: var(--green-light); border: 1px solid var(--border2); color: var(--accent); border-left: 4px solid var(--accent); }
+  .alert-yellow { background: var(--yellow-light); border: 1px solid #ffe082; color: var(--yellow); border-left: 4px solid var(--yellow-solid); }
+  .alert-red { background: #fdecea; border: 1px solid #ffcdd2; color: var(--red); border-left: 4px solid var(--red); }
+  .alert-icon { flex-shrink: 0; font-size: 14px; }
+
+  /* success animation */
+  .success-screen {
+    text-align: center; padding: 60px 20px; display: none;
+  }
+  .success-screen.show { display: block; }
+  .success-ring {
+    width: 80px; height: 80px; border-radius: 4px;
+    background: var(--green-light); border: 3px solid var(--green);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; margin: 0 auto 20px;
+    animation: popIn .4s ease;
+  }
+  @keyframes popIn {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .success-title { font-family: var(--sans); font-size: 24px; font-weight: 700; margin-bottom: 8px; color: var(--accent); }
+  .success-sub { font-size: 13px; color: var(--text3); margin-bottom: 28px; }
+  .loan-id-display {
+    font-family: var(--mono); font-size: 20px; background: var(--green-light);
+    border: 2px solid var(--border2); border-radius: 4px; padding: 16px 28px;
+    display: inline-block; margin-bottom: 24px; color: var(--green);
+    letter-spacing: 2px; font-weight: 700;
+  }
+
+  /* charts / sparklines */
+  .sparkline-wrap { position: relative; height: 60px; margin-top: 10px; }
+  canvas.sparkline { width: 100%; height: 60px; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--surface2); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  /* section spacer */
+  .spacer { height: 28px; }
+
+  /* chip */
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 3px; font-size: 11px; font-weight: 700;
+  }
+
+  /* nach automation badge */
+  .nach-auto {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 13px; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 3px; margin-bottom: 8px;
+  }
+  .nach-auto-info { display: flex; align-items: center; gap: 10px; }
+  .nach-auto-avatar {
+    width: 32px; height: 32px; border-radius: 3px;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; color: #fff;
+  }
+  .na-name { font-size: 12px; font-weight: 700; color: var(--text); }
+  .na-detail { font-size: 10px; color: var(--text3); }
+  .na-amount { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--accent); }
+
+  /* responsive hint */
+  /* ── TABLET (≤900px) ── */
+  @media (max-width: 900px) {
+    .kpi-row { grid-template-columns: repeat(3,1fr); padding: 14px 16px; gap: 10px; }
+    .dash-grid { grid-template-columns: 1fr; padding: 12px 16px; }
+    .dash-grid-3 { grid-template-columns: 1fr 1fr; padding: 0 16px 12px; }
+    .dash-grid-full { padding: 0 16px 12px; }
+    .dash-header { padding: 16px 16px 12px; }
+    .search-wrap { padding: 10px 16px; }
+    .orig-layout { grid-template-columns: 1fr; }
+    .orig-sidebar { display: none; }
+    .form-grid { grid-template-columns: 1fr 1fr; }
+    .form-grid-3 { grid-template-columns: 1fr 1fr; }
+    .nav-tabs .nav-tab { padding: 6px 12px; font-size: 12px; }
+    .brand-text strong { font-size: 12px; }
+  }
+
+  /* ── PHONE (≤600px) ── */
+  @media (max-width: 600px) {
+    /* Nav collapses to 2-row layout */
+    .topnav {
+      height: auto;
+      flex-wrap: wrap;
+      padding: 10px 14px 0;
+      gap: 0;
+    }
+    .nav-brand { padding-bottom: 8px; }
+    .nav-tabs {
+      order: 3;
+      width: 100%;
+      border-top: 1px solid rgba(255,255,255,0.15);
+      padding: 6px 0;
+      gap: 0;
+    }
+    .nav-tab {
+      flex: 1;
+      text-align: center;
+      padding: 8px 4px;
+      font-size: 11px;
+      border-radius: 0;
+      border-bottom: 3px solid transparent;
+    }
+    .nav-tab.active { border-bottom-color: var(--header-stripe); background: rgba(255,255,255,0.12); }
+    .nav-right { gap: 8px; padding-bottom: 8px; }
+    .nav-right span { display: none; } /* hide FCO label on small screens */
+
+    /* Announcement bar */
+    .topnav ~ div[style*="yellow-light"] { padding: 6px 14px; font-size: 10px; }
+
+    /* Dashboard header */
+    .dash-header { flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px 14px 10px; }
+    .dash-header > div:last-child { width: 100%; justify-content: flex-start; flex-wrap: wrap; }
+
+    /* KPI cards: 2 per row on phone */
+    .kpi-row { grid-template-columns: 1fr 1fr; padding: 12px 14px; gap: 10px; }
+    .kpi-value { font-size: 18px; }
+
+    /* Grids all single column */
+    .dash-grid { grid-template-columns: 1fr; padding: 10px 14px; gap: 12px; }
+    .dash-grid-3 { grid-template-columns: 1fr; padding: 0 14px 12px; gap: 12px; }
+    .dash-grid-full { padding: 0 14px 12px; }
+    .search-wrap { padding: 10px 14px; }
+
+    /* Panel adjustments */
+    .panel-header { padding: 10px 14px; flex-wrap: wrap; gap: 6px; }
+    .panel-body { padding: 12px 14px; }
+    .panel-title { font-size: 11px; }
+
+    /* Tables: allow horizontal scroll */
+    .data-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .data-table th, .data-table td { padding: 8px 10px; font-size: 11px; white-space: nowrap; }
+    .data-table th:first-child, .data-table td:first-child { padding-left: 0; }
+
+    /* Forms */
+    .form-grid { grid-template-columns: 1fr; gap: 12px; }
+    .form-grid-3 { grid-template-columns: 1fr; gap: 12px; }
+    .form-section { padding: 14px; margin-bottom: 12px; }
+    .form-section-title { font-size: 11px; margin-bottom: 12px; padding-bottom: 8px; }
+    .form-field label { font-size: 10px; }
+    .form-field input, .form-field select, .form-field textarea { font-size: 14px; padding: 10px 12px; } /* 14px prevents iOS zoom */
+
+    /* Origination main area */
+    .orig-main { padding: 16px 14px; }
+    .step-head h2 { font-size: 15px; }
+    .step-head p { font-size: 12px; }
+
+    /* eKYC box */
+    .ekyc-box { padding: 20px 14px; }
+
+    /* Score breakdown 2 col on phone */
+    .score-breakdown { grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Confirm grid single col */
+    .confirm-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .confirm-box { padding: 16px; }
+    .big-score { font-size: 48px; }
+
+    /* Buttons */
+    .btn-row { flex-direction: column-reverse; gap: 8px; }
+    .btn-row .btn { width: 100%; text-align: center; }
+    .btn { padding: 11px 16px; font-size: 13px; }
+
+    /* NACH setup */
+    .nach-row-2 { flex-wrap: wrap; gap: 4px; }
+    .nach-row-2 .lbl { width: 100%; }
+
+    /* Approval banner */
+    .approval-banner { flex-direction: column; align-items: flex-start; gap: 8px; }
+
+    /* Lookup result grid */
+    .lr-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .lr-header { flex-wrap: wrap; }
+
+    /* Mini stats */
+    .mini-stats { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mini-stat .val { font-size: 16px; }
+
+    /* JLG members wrap nicely */
+    .jlg-members { gap: 6px; }
+    .member-pill { padding: 5px 8px; }
+
+    /* Success screen */
+    .success-title { font-size: 20px; }
+    .loan-id-display { font-size: 15px; padding: 12px 16px; letter-spacing: 1px; }
+
+    /* Footer */
+    footer-bar { flex-direction: column; gap: 6px; text-align: center; }
+
+    /* Announcement bar */
+    div[style*="yellow-light"] { padding: 6px 14px !important; font-size: 10px; }
+
+    /* Progress bars label row */
+    .prog-label-row { flex-direction: row; }
+
+    /* Hide some decorative elements */
+    .spacer { height: 16px; }
+  }
+
+  /* ── VERY SMALL PHONES (≤360px) ── */
+  @media (max-width: 360px) {
+    .kpi-row { grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 12px; }
+    .kpi-value { font-size: 16px; }
+    .kpi-label { font-size: 9px; }
+    .nav-tab { font-size: 10px; padding: 7px 2px; }
+    .brand-text strong { font-size: 11px; }
+    .brand-badge { width: 32px; height: 32px; font-size: 16px; }
+  }
+
+  /* loan detail expand */
+  .expand-row { cursor: pointer; }
+  .expand-detail {
+    background: var(--green-light);
+    display: none; padding: 14px 12px;
+  }
+  .expand-detail.open { display: table-row; }
+
+  /* notification pill */
+  .notif {
+    background: var(--accent); color: #fff; border-radius: 3px;
+    font-size: 10px; font-weight: 700; padding: 1px 6px;
+    min-width: 18px; text-align: center; display: inline-block;
+  }
+
+  /* geotag */
+  .geo-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10px; color: var(--text3); background: var(--surface2);
+    padding: 2px 7px; border-radius: 3px; border: 1px solid var(--border);
+  }
+
+  /* after approval banner */
+  .approval-banner {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--green-light); border: 1px solid var(--border2);
+    border-left: 4px solid var(--accent);
+    border-radius: 3px; padding: 12px 16px; margin-bottom: 14px;
+  }
+  .approval-banner .left { display: flex; align-items: center; gap: 10px; }
+  .approval-banner .icon { font-size: 20px; }
+  .approval-banner strong { font-size: 13px; color: var(--accent); font-weight: 700; }
+  .approval-banner span { font-size: 11px; color: var(--text3); display: block; }
+
+  .divider { height: 1px; background: var(--border); margin: 18px 0; }
+
+  /* summary box */
+  .sum-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .sum-row:last-child { border-bottom: none; }
+  .sum-k { font-size: 12px; color: var(--text3); }
+  .sum-v { font-size: 12px; font-weight: 700; font-family: var(--mono); color: var(--text); }
+
+  /* info tooltip */
+  .info-label {
+    display: inline-flex; align-items: center; gap: 4px; cursor: help;
+  }
+  .info-icon {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--border2); font-size: 9px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; color: var(--text3);
+  }
+
+  /* JLG group card */
+  .jlg-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 3px; padding: 14px; margin-bottom: 10px;
+    border-left: 4px solid var(--accent);
+  }
+  .jlg-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .jlg-title { font-size: 13px; font-weight: 700; color: var(--accent); }
+  .jlg-members { display: flex; gap: 8px; flex-wrap: wrap; }
+  .member-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: 3px; padding: 5px 9px;
+  }
+  .member-avatar {
+    width: 24px; height: 24px; border-radius: 3px;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 900; color: #fff;
+  }
+  .member-name { font-size: 11px; font-weight: 700; color: var(--text); }
+  .member-status { font-size: 9px; color: var(--text3); }
+</style>
+</head>
+<body>
+<!-- TOP ACCENT RIBBON -->
+<div style="height:4px; background: linear-gradient(to right, #1a6b2e 0%, #1a6b2e 60%, #f5a623 60%, #f5a623 80%, #fff 80%, #fff 100%);"></div>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="nav-brand">
+    <div class="brand-badge">S</div>
+    <div class="brand-text">
+      <strong>Saarthi Grameen Finance</strong>
+      <span>NBFC-MFI · Operations Portal</span>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('dashboard', this)">📊 Portfolio Overview</button>
+    <button class="nav-tab" onclick="switchTab('origination', this)">📝 Loan Origination (DLOS)</button>
+  </div>
+  <div class="nav-right">
+    <div class="nav-badge"><span class="live-dot"></span>LIVE</div>
+    <span style="font-size:11px; color:rgba(255,255,255,0.75); font-family:var(--mono)">FCO-2047 · Varanasi</span>
+    <div class="nav-user">RK</div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════
+     TAB 1: DASHBOARD / PORTFOLIO OVERVIEW
+════════════════════════════════════════════════════════ -->
+<div id="tab-dashboard" class="tab-content active">
+
+  <!-- BANK-STYLE ANNOUNCEMENT BAR -->
+  <div style="background:var(--yellow-light); border-bottom:2px solid var(--yellow-solid); padding:6px 28px; display:flex; align-items:center; gap:10px; font-size:11px; color:var(--yellow);">
+    <span style="font-weight:900; font-size:13px;">📢</span>
+    <span style="font-weight:700; color:#7a5a00;">NOTICE:</span>
+    <span style="color:#5a4000;">Digital Loan Origination System (DLOS) is live across all UP &amp; Bihar branches. FCOs are requested to complete mandatory eKYC training by 30 April 2026. For support, contact <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="78101d14081c1d0b13380b1f1e561116">[email&#160;protected]</a> or call 1800-XXX-XXXX (Toll Free).</span>
+  </div>
+
+  <div class="dash-header">
+    <div>
+      <div class="dash-title">Portfolio Overview</div>
+      <div class="dash-sub">FY2025–26 · UP / Bihar Operations · Digital Transformation Initiative</div>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <div class="dash-date" id="live-time"></div>
+      <span class="tag tag-green">DLOS Active</span>
+      <span class="tag tag-blue">NACH Enrolled</span>
+    </div>
+  </div>
+
+  <!-- KPI ROW -->
+  <div class="kpi-row">
+    <div class="kpi-card red">
+      <div class="kpi-label">Gross Loan Portfolio</div>
+      <div class="kpi-value">₹2,200 Cr</div>
+      <div class="kpi-delta up">↑ 12.4% YoY</div>
+      <div class="kpi-sub">14.5 lakh active borrowers</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Gross NPA</div>
+      <div class="kpi-value" id="npa-val">6.8%</div>
+      <div class="kpi-delta down">Target: &lt;4% by FY27</div>
+      <div class="kpi-sub">Industry benchmark: 2–3%</div>
+      <div class="prog-bar" style="margin-top:8px">
+        <div class="prog-fill" id="npa-bar" style="width:68%; background: var(--accent)"></div>
+      </div>
+    </div>
+    <div class="kpi-card gold">
+      <div class="kpi-label">Origination Cost / Loan</div>
+      <div class="kpi-value" id="orig-cost">₹1,342</div>
+      <div class="kpi-delta up">↓ ₹108 since DLOS</div>
+      <div class="kpi-sub">Target: ₹900/loan</div>
+      <div class="prog-bar" style="margin-top:8px">
+        <div class="prog-fill" id="cost-bar" style="width:55%; background: var(--yellow-solid)"></div>
+      </div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">NACH Enrollment</div>
+      <div class="kpi-value" id="nach-val">38.2%</div>
+      <div class="kpi-delta up">↑ 8.1% this month</div>
+      <div class="kpi-sub">Target: 70% in 18 months</div>
+      <div class="prog-bar" style="margin-top:8px">
+        <div class="prog-fill" style="width:38%; background: #4a9eff"></div>
+      </div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-label">Insurance Commission</div>
+      <div class="kpi-value">₹1.9 Cr</div>
+      <div class="kpi-delta up">↑ Target: 18–24%</div>
+      <div class="kpi-sub">Non-interest income: 8.6%</div>
+    </div>
+  </div>
+
+  <!-- CUSTOMER LOOKUP -->
+  <div class="search-wrap">
+    <div class="panel-title" style="padding:0 0 10px; font-size:10px; letter-spacing:.8px; text-transform:uppercase; color:var(--text3);">Customer / JLG Lookup</div>
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="lookup-input" placeholder="Search by Borrower ID, Aadhaar (last 4), Name, or JLG Code..." oninput="debounceLookup(this.value)">
+      <span style="font-family:var(--mono); font-size:11px; color:var(--text3)">↵ Enter</span>
+    </div>
+    <div class="lookup-result" id="lookup-result"></div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="dash-grid">
+    <!-- ACTIVE LOANS TABLE -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Active Loan Portfolio <span class="notif">147</span></span>
+        <span class="panel-action">Export CSV</span>
+      </div>
+      <div class="data-table-wrap" style="overflow-x:auto; -webkit-overflow-scrolling:touch;">
+        <table class="data-table" style="padding:0 20px; min-width:560px;">
+          <thead>
+            <tr>
+              <th style="padding-left:20px">Borrower</th>
+              <th>Loan ID</th>
+              <th>Principal</th>
+              <th>Outstanding</th>
+              <th>Next EMI</th>
+              <th>Status</th>
+              <th>Collection</th>
+            </tr>
+          </thead>
+          <tbody id="loan-table-body">
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div style="display:flex; flex-direction:column; gap:16px;">
+
+      <!-- NPA TRAJECTORY -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">NPA Reduction Trajectory</span>
+          <span class="tag tag-yellow">Monitoring</span>
+        </div>
+        <div class="panel-body">
+          <canvas id="npaChart" height="140"></canvas>
+          <div style="margin-top:12px; display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="mini-stat">
+              <div class="val" style="color:var(--accent)">6.8%</div>
+              <div class="lbl">Current NPA</div>
+            </div>
+            <div class="mini-stat">
+              <div class="val" style="color:var(--green)">3.0%</div>
+              <div class="lbl">FY28 Target</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NACH UPCOMING -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">NACH Auto-Debits Today</span>
+          <span class="tag tag-blue">Auto</span>
+        </div>
+        <div class="panel-body" style="padding:12px 20px">
+          <div id="nach-upcoming"></div>
+          <div style="margin-top:12px; font-size:11px; color:var(--text3); text-align:center">
+            <span class="live-dot" style="width:6px;height:6px"></span>
+            Auto-refreshes every 60s via NPCI NACH feed
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- THREE COLUMN -->
+  <div class="dash-grid-3">
+    <!-- DIGITISATION METRICS -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">DLOS Adoption Metrics</span>
+        <span class="tag tag-green">Live</span>
+      </div>
+      <div class="panel-body">
+        <div style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span style="font-size:12px;color:var(--text2)">eKYC Completion Rate</span>
+            <span style="font-family:var(--mono);font-size:12px">91.4%</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:91%;background:var(--green)"></div></div>
+        </div>
+        <div style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span style="font-size:12px;color:var(--text2)">Digital Applications</span>
+            <span style="font-family:var(--mono);font-size:12px">78.3%</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:78%;background:#1a6b9e"></div></div>
+        </div>
+        <div style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span style="font-size:12px;color:var(--text2)">Auto-Approved (Renewals)</span>
+            <span style="font-family:var(--mono);font-size:12px">64.1%</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:64%;background:var(--yellow-solid)"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span style="font-size:12px;color:var(--text2)">Geo-Tagged Visits</span>
+            <span style="font-family:var(--mono);font-size:12px">99.1%</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:99%;background:#5a3fa0"></div></div>
+        </div>
+        <div class="divider"></div>
+        <div style="display:flex;justify-content:space-between;">
+          <div>
+            <div style="font-family:var(--mono);font-size:20px;color:var(--green)">2.1 hrs</div>
+            <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px">Avg FCO Time/Loan</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-family:var(--mono);font-size:20px;color:var(--accent)">4.5 hrs</div>
+            <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px">Pre-DLOS</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CREDIT SCORE DISTRIBUTION -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Credit Score Engine</span>
+        <span class="tag tag-blue">Rules-Based</span>
+      </div>
+      <div class="panel-body">
+        <canvas id="scoreChart" height="130"></canvas>
+        <div style="margin-top:14px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+            <span class="tag tag-green">Auto-Approve (700+)</span>
+            <span style="font-family:var(--mono);font-size:12px">64.1%</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+            <span class="tag tag-yellow">Manual Review (500–699)</span>
+            <span style="font-family:var(--mono);font-size:12px">28.3%</span>
+          </div>
+          <div style="display:flex;justify-content:space-between">
+            <span class="tag tag-red">Decline (&lt;500)</span>
+            <span style="font-family:var(--mono);font-size:12px">7.6%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BRANCH PERFORMANCE -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Branch Performance</span>
+        <span class="panel-action">View All 380</span>
+      </div>
+      <div class="panel-body" style="padding:0 20px 20px">
+        <div style="overflow-x:auto; -webkit-overflow-scrolling:touch;">
+        <table class="data-table" style="min-width:280px;">
+          <thead>
+            <tr>
+              <th>Branch</th>
+              <th>FCOs</th>
+              <th>NACH %</th>
+              <th>NPA</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Varanasi I</td>
+              <td class="mono">18</td>
+              <td><span class="tag tag-green">52%</span></td>
+              <td class="mono" style="color:var(--yellow-solid)">4.2%</td>
+            </tr>
+            <tr>
+              <td>Lucknow HO</td>
+              <td class="mono">24</td>
+              <td><span class="tag tag-green">61%</span></td>
+              <td class="mono" style="color:var(--green)">3.8%</td>
+            </tr>
+            <tr>
+              <td>Gorakhpur</td>
+              <td class="mono">15</td>
+              <td><span class="tag tag-yellow">34%</span></td>
+              <td class="mono" style="color:var(--red)">7.1%</td>
+            </tr>
+            <tr>
+              <td>Patna North</td>
+              <td class="mono">21</td>
+              <td><span class="tag tag-yellow">41%</span></td>
+              <td class="mono" style="color:var(--yellow-solid)">5.6%</td>
+            </tr>
+            <tr>
+              <td>Muzzafarpur</td>
+              <td class="mono">12</td>
+              <td><span class="tag tag-red">22%</span></td>
+              <td class="mono" style="color:var(--red)">8.3%</td>
+            </tr>
+          </tbody>
+        </table>
+        </div><!-- end scroll wrap -->
+      </div>
+    </div>
+  </div>
+
+  <!-- INSURANCE + REPAYMENT CALENDAR -->
+  <div class="dash-grid">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Repayment Calendar — Next 7 Days</span>
+        <span class="panel-action">Full Calendar</span>
+      </div>
+      <div class="panel-body" style="padding:0 20px 20px">
+        <div style="overflow-x:auto; -webkit-overflow-scrolling:touch;">
+        <table class="data-table" style="min-width:520px;">
+          <thead>
+            <tr>
+              <th>Borrower / Group</th>
+              <th>Due Date</th>
+              <th>Principal O/S</th>
+              <th>Interest O/S</th>
+              <th>EMI Amount</th>
+              <th>Mode</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="repayment-body"></tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Insurance Distribution</span>
+        <span class="tag tag-yellow">IRDAI CA Pending</span>
+      </div>
+      <div class="panel-body">
+        <div style="margin-bottom:16px">
+          <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px">Coverage Penetration</div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+            <div style="flex:1">
+              <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+                <span>Credit-Life (Bundled)</span><span class="mono">100%</span>
+              </div>
+              <div class="prog-bar"><div class="prog-fill" style="width:100%;background:var(--green)"></div></div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+            <div style="flex:1">
+              <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+                <span>Standalone Health</span><span class="mono">7.7%</span>
+              </div>
+              <div class="prog-bar"><div class="prog-fill" style="width:7.7%;background:var(--accent)"></div></div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="flex:1">
+              <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+                <span>Crop / Agri</span><span class="mono">4.1%</span>
+              </div>
+              <div class="prog-bar"><div class="prog-fill" style="width:4.1%;background:var(--yellow-solid)"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">Commission Pipeline (₹ Lakh)</div>
+        <canvas id="commChart" height="90"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="spacer"></div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     TAB 2: LOAN ORIGINATION (DLOS)
+════════════════════════════════════════════════════════ -->
+<div id="tab-origination" class="tab-content">
+  <div class="orig-layout">
+
+    <!-- SIDEBAR STEPS -->
+    <div class="orig-sidebar">
+      <div class="orig-sidebar-title">Loan Origination Flow</div>
+      <div class="step-item active" id="step-nav-1" onclick="gotoStep(1)">
+        <div class="step-num" id="snum-1">1</div>
+        <div class="step-info">
+          <strong>eKYC Verification</strong>
+          <span>Aadhaar OTP / Biometric</span>
+        </div>
+      </div>
+      <div class="step-item" id="step-nav-2" onclick="gotoStep(2)">
+        <div class="step-num" id="snum-2">2</div>
+        <div class="step-info">
+          <strong>Borrower & Loan Details</strong>
+          <span>Auto-populated from eKYC</span>
+        </div>
+      </div>
+      <div class="step-item" id="step-nav-3" onclick="gotoStep(3)">
+        <div class="step-num" id="snum-3">3</div>
+        <div class="step-info">
+          <strong>JLG Group Assignment</strong>
+          <span>Group selection & verification</span>
+        </div>
+      </div>
+      <div class="step-item" id="step-nav-4" onclick="gotoStep(4)">
+        <div class="step-num" id="snum-4">4</div>
+        <div class="step-info">
+          <strong>Credit Score Engine</strong>
+          <span>Rules-based auto-assessment</span>
+        </div>
+      </div>
+      <div class="step-item" id="step-nav-5" onclick="gotoStep(5)">
+        <div class="step-num" id="snum-5">5</div>
+        <div class="step-info">
+          <strong>NACH / Digital Repayment</strong>
+          <span>Mandate & repayment setup</span>
+        </div>
+      </div>
+      <div class="step-item" id="step-nav-6" onclick="gotoStep(6)">
+        <div class="step-num" id="snum-6">6</div>
+        <div class="step-info">
+          <strong>Review & Submit</strong>
+          <span>Final confirmation</span>
+        </div>
+      </div>
+
+      <div style="padding: 20px 20px 0; border-top: 1px solid var(--border); margin-top: 20px;">
+        <div style="font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--text3);margin-bottom:12px">FCO Session Info</div>
+        <div class="geo-badge" style="margin-bottom:8px">📍 Varanasi Rural, UP</div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Network: <span style="color:var(--green)">Online (Synced)</span></div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px">FCO ID: <span style="font-family:var(--mono)">FCO-2047</span></div>
+        <div style="font-size:11px;color:var(--text3)">Today's Loans: <span style="color:var(--text);font-weight:600">3 submitted</span></div>
+      </div>
+    </div>
+
+    <!-- MAIN ORIGINATION AREA -->
+    <div class="orig-main">
+
+      <!-- STEP 1: eKYC -->
+      <div class="orig-step active" id="orig-step-1">
+        <div class="step-head">
+          <h2>Step 1: eKYC Verification</h2>
+          <p>Verify borrower identity via Aadhaar OTP or biometric. Compliant with UIDAI eKYC framework & RBI Master Direction on KYC (2023).</p>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title"><span class="form-section-icon">🔐</span> Aadhaar eKYC</div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label>Aadhaar Number</label>
+              <input type="text" id="aadhaar-input" maxlength="12" placeholder="XXXX XXXX XXXX" oninput="formatAadhaar(this)">
+            </div>
+            <div class="form-field">
+              <label>Verification Mode</label>
+              <select id="kyc-mode">
+                <option value="otp">OTP (Mobile-linked)</option>
+                <option value="biometric">Biometric (Fingerprint)</option>
+                <option value="iris">Iris Scan</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="ekyc-box" id="ekyc-box">
+          <div class="ekyc-icon" id="ekyc-icon">🪪</div>
+          <div class="ekyc-title" id="ekyc-title">Initiate eKYC</div>
+          <div class="ekyc-sub" id="ekyc-sub">Enter Aadhaar number and click to initiate OTP-based verification. Takes &lt;2 minutes.</div>
+          <button class="btn btn-primary" id="ekyc-btn" onclick="initiateKYC()">Initiate eKYC Verification</button>
+        </div>
+
+        <div id="otp-box" style="display:none">
+          <div class="form-section">
+            <div class="form-section-title">OTP Verification</div>
+            <div class="alert alert-yellow"><span class="alert-icon">⚠</span> OTP sent to Aadhaar-linked mobile. Valid for 10 minutes.</div>
+            <div class="form-grid">
+              <div class="form-field">
+                <label>Enter 6-Digit OTP</label>
+                <input type="text" id="otp-input" maxlength="6" placeholder="• • • • • •" style="letter-spacing:6px;font-family:var(--mono);font-size:18px;text-align:center">
+              </div>
+              <div style="display:flex;align-items:flex-end;padding-bottom:0">
+                <button class="btn btn-primary" onclick="verifyOTP()" style="width:100%">Verify OTP</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="kyc-verified-panel" style="display:none">
+          <div class="alert alert-green">
+            <span class="alert-icon">✅</span>
+            <div>
+              <strong>eKYC Verified Successfully</strong>
+              <div style="margin-top:2px; font-size:11px; opacity:.8">Verified at 14:32:07 · Ref: UIDAI-2025-8847362 · Geo-tagged: 25.3176°N, 82.9739°E</div>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="form-section-title">✅ Verified Borrower Details (Auto-populated)</div>
+            <div class="form-grid">
+              <div class="form-field">
+                <label>Full Name</label>
+                <input type="text" id="borrower-name" value="Meena Devi" readonly style="background:var(--green-light); border-color: var(--border2)">
+              </div>
+              <div class="form-field">
+                <label>Date of Birth</label>
+                <input type="text" value="14 March 1985" readonly style="background:var(--green-light); border-color: var(--border2)">
+              </div>
+              <div class="form-field">
+                <label>Gender</label>
+                <input type="text" value="Female" readonly style="background:var(--green-light); border-color: var(--border2)">
+              </div>
+              <div class="form-field">
+                <label>District / State</label>
+                <input type="text" value="Varanasi, Uttar Pradesh" readonly style="background:var(--green-light); border-color: var(--border2)">
+              </div>
+              <div class="form-field">
+                <label>Aadhaar (Masked)</label>
+                <input type="text" value="XXXX XXXX 4821" readonly style="background:var(--green-light); border-color: var(--border2)">
+              </div>
+              <div class="form-field">
+                <label>Mobile (Masked)</label>
+                <input type="text" value="XXXXX X7829" readonly style="background:var(--green-light); border-color: var(--border2)">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-secondary" disabled>← Previous</button>
+          <button class="btn btn-primary" id="step1-next" onclick="gotoStep(2)" disabled>Next: Loan Details →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: BORROWER & LOAN DETAILS -->
+      <div class="orig-step" id="orig-step-2">
+        <div class="step-head">
+          <h2>Step 2: Borrower & Loan Details</h2>
+          <p>Demographic data auto-populated from eKYC. Complete loan-specific fields below.</p>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">👤 Borrower Information</div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label>Full Name</label>
+              <input type="text" value="Meena Devi" readonly style="background:var(--green-light); border-color: var(--border2)">
+            </div>
+            <div class="form-field">
+              <label>Age</label>
+              <input type="text" value="40" readonly style="background:var(--green-light); border-color: var(--border2)">
+            </div>
+            <div class="form-field">
+              <label>Village / Gram Panchayat</label>
+              <input type="text" id="village" placeholder="e.g. Rampur Khas" value="Rampur Khas">
+            </div>
+            <div class="form-field">
+              <label>Occupation</label>
+              <select id="occupation">
+                <option value="agri" selected>Agriculture / Farming</option>
+                <option value="animal">Animal Husbandry</option>
+                <option value="trade">Micro-Enterprise / Trading</option>
+                <option value="services">Services</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Bank Account (Jan Dhan / Other)</label>
+              <input type="text" id="bank-account" placeholder="Account Number">
+            </div>
+            <div class="form-field">
+              <label>IFSC Code</label>
+              <input type="text" id="ifsc" placeholder="e.g. SBIN0001234">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">💰 Loan Request Details</div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label>Loan Type</label>
+              <select id="loan-type" onchange="updateLoanType()">
+                <option value="renewal">Renewal Loan</option>
+                <option value="fresh">Fresh Loan</option>
+                <option value="topup">Top-Up Loan</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Loan Cycle Number</label>
+              <input type="number" id="loan-cycle" value="4" min="1" max="20">
+            </div>
+            <div class="form-field">
+              <label>Loan Amount Requested (₹)</label>
+              <input type="number" id="loan-amount" placeholder="15000 – 75000" min="15000" max="75000" value="30000">
+            </div>
+            <div class="form-field">
+              <label>Loan Purpose</label>
+              <select id="loan-purpose">
+                <option value="agri-input">Agricultural Inputs (Seeds/Fertiliser)</option>
+                <option value="livestock">Livestock Purchase</option>
+                <option value="working-cap">Working Capital (Business)</option>
+                <option value="asset">Asset Purchase</option>
+                <option value="health">Health Emergency</option>
+                <option value="education">Education</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Tenure (Months)</label>
+              <select id="loan-tenure">
+                <option value="12">12 months</option>
+                <option value="18" selected>18 months</option>
+                <option value="24">24 months</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Repayment Frequency</label>
+              <select id="repay-freq">
+                <option value="monthly" selected>Monthly</option>
+                <option value="fortnightly">Fortnightly</option>
+              </select>
+            </div>
+          </div>
+          <div id="renewal-note" class="alert alert-green" style="margin-top:12px">
+            <span class="alert-icon">ℹ</span>
+            <div><strong>Renewal Loan Detected</strong> — Eligible for rules-based auto-approval. Credit score engine will process in Step 4.</div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="gotoStep(1)">← Previous</button>
+          <button class="btn btn-primary" onclick="gotoStep(3)">Next: JLG Group →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: JLG -->
+      <div class="orig-step" id="orig-step-3">
+        <div class="step-head">
+          <h2>Step 3: JLG Group Assignment</h2>
+          <p>Assign borrower to an existing Joint Liability Group or create a new group.</p>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">👥 Select JLG Group</div>
+          <div class="form-grid" style="margin-bottom:16px">
+            <div class="form-field">
+              <label>JLG Group Code</label>
+              <input type="text" id="jlg-code" value="JLG-VNS-0241" placeholder="Enter or search group code">
+            </div>
+            <div style="display:flex;align-items:flex-end">
+              <button class="btn btn-secondary" onclick="loadJLG()" style="width:100%">🔍 Load Group</button>
+            </div>
+          </div>
+
+          <div id="jlg-details" style="display:none">
+            <div class="jlg-card">
+              <div class="jlg-header">
+                <div>
+                  <div class="jlg-title">JLG-VNS-0241 · Rampur Khas</div>
+                  <div style="font-size:11px;color:var(--text3)">Formed: March 2021 · 5 members · <span style="color:var(--green)">Active</span></div>
+                </div>
+                <div>
+                  <div style="font-size:11px;color:var(--text3);text-align:right">Group Delinquency Rate</div>
+                  <div style="font-family:var(--mono);font-size:16px;color:var(--green);text-align:right">0.0%</div>
+                </div>
+              </div>
+              <div class="jlg-members">
+                <div class="member-pill">
+                  <div class="member-avatar">M</div>
+                  <div>
+                    <div class="member-name">Meena Devi</div>
+                    <div class="member-status">Applicant · Cycle 4</div>
+                  </div>
+                </div>
+                <div class="member-pill">
+                  <div class="member-avatar" style="background:var(--accent)">S</div>
+                  <div>
+                    <div class="member-name">Sunita Yadav</div>
+                    <div class="member-status">Member · Cycle 5 ✓</div>
+                  </div>
+                </div>
+                <div class="member-pill">
+                  <div class="member-avatar" style="background:#5a3fa0">R</div>
+                  <div>
+                    <div class="member-name">Radha Gupta</div>
+                    <div class="member-status">Member · Cycle 4 ✓</div>
+                  </div>
+                </div>
+                <div class="member-pill">
+                  <div class="member-avatar" style="background:var(--yellow-solid)">P</div>
+                  <div>
+                    <div class="member-name">Pushpa Singh</div>
+                    <div class="member-status">Member · Cycle 3 ✓</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="alert alert-green">
+              <span class="alert-icon">✅</span>
+              Group verified · Zero delinquency · All members have 100% on-time repayment history
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">📋 Visit Verification</div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label>Meeting Date</label>
+              <input type="date" id="meeting-date">
+            </div>
+            <div class="form-field">
+              <label>Attendance Count</label>
+              <input type="number" value="4" min="1" max="8">
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:12px">
+            <div class="geo-badge">📍 Auto-tagged: 25.3176°N, 82.9739°E</div>
+            <div style="font-size:11px;color:var(--text3)">Visit timestamped: 14:31:02</div>
+            <span class="tag tag-green">Verified</span>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="gotoStep(2)">← Previous</button>
+          <button class="btn btn-primary" onclick="gotoStep(4)">Next: Credit Score →</button>
+        </div>
+      </div>
+
+      <!-- STEP 4: CREDIT SCORE ENGINE -->
+      <div class="orig-step" id="orig-step-4">
+        <div class="step-head">
+          <h2>Step 4: Rules-Based Credit Scoring</h2>
+          <p>Automated credit assessment using SGF's proprietary rules engine. Renewal loans are assessed within seconds.</p>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">⚙️ Scoring Parameters</div>
+          <div class="form-grid-3">
+            <div class="form-field">
+              <label>Repayment History (%)</label>
+              <input type="number" id="repay-hist" value="100" min="0" max="100" readonly style="background:var(--green-light); border-color: var(--border2)">
+            </div>
+            <div class="form-field">
+              <label>Loan Cycle #</label>
+              <input type="number" value="4" readonly style="background:var(--green-light); border-color: var(--border2)">
+            </div>
+            <div class="form-field">
+              <label>Group Delinquency (%)</label>
+              <input type="text" value="0.0%" readonly style="background:var(--green-light); border-color: var(--border2)">
+            </div>
+            <div class="form-field">
+              <label>Loan Increase vs. Previous</label>
+              <input type="text" value="+14% (Within limit)" readonly style="background:var(--green-light); border-color: var(--border2)">
+            </div>
+            <div class="form-field">
+              <label>District Agri Performance</label>
+              <input type="text" value="Normal (Kharif 2025)" readonly style="background:var(--green-light); border-color: var(--border2)">
+            </div>
+            <div class="form-field">
+              <label>Insurance Coverage</label>
+              <input type="text" value="Credit-Life Active" readonly style="background:var(--green-light); border-color: var(--border2)">
+            </div>
+          </div>
+          <div style="margin-top:16px;text-align:center">
+            <button class="btn btn-primary" id="score-btn" onclick="runScoring()" style="padding:12px 32px">
+              ▶ Run Credit Score Engine
+            </button>
+          </div>
+        </div>
+
+        <div id="score-output" style="display:none">
+          <div class="approval-banner">
+            <div class="left">
+              <div class="icon">🤖</div>
+              <div>
+                <strong>Auto-Approval Recommended</strong>
+                <span>Processed in 1.3 seconds · No manual review required · Eligible as renewal loan</span>
+              </div>
+            </div>
+            <span class="tag tag-green">APPROVED</span>
+          </div>
+
+          <div class="score-result-box">
+            <div class="big-score auto-approve" id="score-number">782</div>
+            <div class="score-label">Credit Score (Range: 300–900)</div>
+            <div style="margin-top:4px; font-size:12px; color: var(--green)">Band: EXCELLENT · Auto-Approve Threshold: 700+</div>
+            <div class="score-breakdown">
+              <div class="sb-item">
+                <div class="sb-k">Repayment Hist.</div>
+                <div class="sb-v" style="color:var(--green)">35 / 35</div>
+                <div class="sb-bar"><div class="sb-fill" style="width:100%"></div></div>
+              </div>
+              <div class="sb-item">
+                <div class="sb-k">Loan Cycle Bonus</div>
+                <div class="sb-v" style="color:var(--green)">24 / 25</div>
+                <div class="sb-bar"><div class="sb-fill" style="width:96%"></div></div>
+              </div>
+              <div class="sb-item">
+                <div class="sb-k">Group Health</div>
+                <div class="sb-v" style="color:var(--green)">20 / 20</div>
+                <div class="sb-bar"><div class="sb-fill" style="width:100%"></div></div>
+              </div>
+              <div class="sb-item">
+                <div class="sb-k">Loan Size Risk</div>
+                <div class="sb-v" style="color:var(--green)">18 / 20</div>
+                <div class="sb-bar"><div class="sb-fill" style="width:90%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="alert alert-yellow">
+            <span class="alert-icon">💡</span>
+            <div>
+              <strong>Insurance Recommendation:</strong> Borrower currently has no standalone health cover. Recommend PMJJBY (₹436/yr) and Bima Vistaar Composite at next interaction. Health shock protection directly reduces NPA risk.
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="gotoStep(3)">← Previous</button>
+          <button class="btn btn-primary" id="step4-next" onclick="gotoStep(5)" disabled>Next: NACH Setup →</button>
+        </div>
+      </div>
+
+      <!-- STEP 5: NACH SETUP -->
+      <div class="orig-step" id="orig-step-5">
+        <div class="step-head">
+          <h2>Step 5: NACH / Digital Repayment Setup</h2>
+          <p>Set up automated repayment collection. NACH mandate eliminates manual collection visits and improves on-time repayment.</p>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">🏦 Repayment Mode Selection</div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label>Primary Collection Mode</label>
+              <select id="collection-mode" onchange="updateCollectionUI()">
+                <option value="nach">NACH Auto-Debit (Recommended)</option>
+                <option value="upi">UPI Self-Payment</option>
+                <option value="group-leader">Group Leader Collection</option>
+                <option value="cash">Cash (In-Person)</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Bank for NACH Mandate</label>
+              <select id="nach-bank">
+                <option>State Bank of India</option>
+                <option>Bank of Baroda</option>
+                <option>Punjab National Bank</option>
+                <option>IDFC First Bank</option>
+                <option>Ujjivan Small Finance Bank</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Account Number</label>
+              <input type="text" placeholder="XXXXXXXXXXXXXXXXXX" value="XXXXXXXX4821">
+            </div>
+            <div class="form-field">
+              <label>IFSC Code</label>
+              <input type="text" value="SBIN0007821">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section" id="nach-details-section">
+          <div class="form-section-title">📋 NACH Mandate Details</div>
+          <div class="nach-setup" id="nach-preview">
+            <div class="nach-row-2"><span class="lbl">Mandate Type</span><span class="val">E-Mandate (NACH Debit)</span></div>
+            <div class="nach-row-2"><span class="lbl">Debit Amount</span><span class="val" id="nach-emi-amt">₹ —</span></div>
+            <div class="nach-row-2"><span class="lbl">Frequency</span><span class="val">Monthly</span></div>
+            <div class="nach-row-2"><span class="lbl">Start Date</span><span class="val" id="nach-start"></span></div>
+            <div class="nach-row-2"><span class="lbl">End Date</span><span class="val" id="nach-end"></span></div>
+            <div class="nach-row-2"><span class="lbl">Utilty Code (NPCI)</span><span class="val">SGF-NACH-2025-001</span></div>
+          </div>
+          <div style="margin-top:14px">
+            <label class="toggle">
+              <input type="checkbox" id="nach-consent" checked>
+              <div class="toggle-track"><div class="toggle-thumb"></div></div>
+              <span class="toggle-lbl">Borrower has provided verbal consent for NACH mandate (recorded via geo-tagged voice note)</span>
+            </label>
+          </div>
+          <div style="margin-top:10px">
+            <label class="toggle">
+              <input type="checkbox" checked>
+              <div class="toggle-track"><div class="toggle-thumb"></div></div>
+              <span class="toggle-lbl">Generate and send repayment schedule to borrower's mobile (SMS)</span>
+            </label>
+          </div>
+          <div class="alert alert-green" style="margin-top:14px">
+            <span class="alert-icon">✅</span>
+            NACH enrollment eliminates manual collection visits — saves ~1.2 hrs per loan cycle per FCO
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="gotoStep(4)">← Previous</button>
+          <button class="btn btn-primary" onclick="prepareReview(); gotoStep(6)">Next: Review & Submit →</button>
+        </div>
+      </div>
+
+      <!-- STEP 6: REVIEW & CONFIRM -->
+      <div class="orig-step" id="orig-step-6">
+        <div class="step-head">
+          <h2>Step 6: Review & Submit</h2>
+          <p>Final review before digital submission to Central Loan Processing Unit (CLPU).</p>
+        </div>
+
+        <div id="review-area">
+          <div class="confirm-box">
+            <div class="confirm-header">
+              <div class="confirm-icon">👤</div>
+              <div>
+                <div class="confirm-title">Meena Devi</div>
+                <div class="confirm-sub">Aadhaar: XXXX XXXX 4821 · Verified via eKYC · JLG-VNS-0241</div>
+              </div>
+              <div style="margin-left:auto"><span class="tag tag-green">CREDIT APPROVED</span></div>
+            </div>
+            <div class="confirm-grid" id="confirm-grid">
+            </div>
+            <div class="confirm-divider"></div>
+            <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);margin-bottom:10px">Repayment Schedule (First 3 Instalments)</div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Instalment #</th>
+                  <th>Due Date</th>
+                  <th>Principal</th>
+                  <th>Interest</th>
+                  <th>EMI Total</th>
+                  <th>Mode</th>
+                </tr>
+              </thead>
+              <tbody id="repay-schedule-body"></tbody>
+            </table>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">🔒 Digital Submission Checklist</div>
+            <div id="checklist"></div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-secondary" onclick="gotoStep(5)">← Previous</button>
+            <button class="btn btn-success" onclick="submitLoan()" style="padding:12px 32px; font-size:14px;">
+              ✅ Submit to CLPU for Disbursement
+            </button>
+          </div>
+        </div>
+
+        <div class="success-screen" id="success-screen">
+          <div class="success-ring">✅</div>
+          <div class="success-title">Loan Submitted Successfully</div>
+          <div class="success-sub">File transmitted to Central Loan Processing Unit · Expected disbursement within 2–4 hours</div>
+          <div class="loan-id-display" id="generated-loan-id">SGF-VNS-2025-00847</div>
+          <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="resetFlow()">+ Register New Loan</button>
+            <button class="btn btn-secondary" onclick="switchTab('dashboard', document.querySelectorAll('.nav-tab')[0])">View Portfolio</button>
+          </div>
+          <div style="margin-top:24px; background:var(--green-light); border:1px solid var(--border2); border-radius:4px; padding:16px; max-width:420px; margin-left:auto; margin-right:auto;">
+            <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px">Time Saved (vs. Paper Process)</div>
+            <div style="display:flex;justify-content:space-between;gap:8px">
+              <div style="text-align:center">
+                <div style="font-family:var(--mono);font-size:20px;color:var(--green)">~2.3 hrs</div>
+                <div style="font-size:10px;color:var(--text3)">Saved this loan</div>
+              </div>
+              <div style="text-align:center">
+                <div style="font-family:var(--mono);font-size:20px;color:var(--green)">Instant</div>
+                <div style="font-size:10px;color:var(--text3)">Credit decision</div>
+              </div>
+              <div style="text-align:center">
+                <div style="font-family:var(--mono);font-size:20px;color:var(--green)">NACH ✓</div>
+                <div style="font-size:10px;color:var(--text3)">Collection set up</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- orig-main -->
+  </div><!-- orig-layout -->
+</div><!-- tab-origination -->
+
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+/* ════════════════════════
+   UTILITIES
+════════════════════════ */
+function switchTab(name, el) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  el.classList.add('active');
+}
+
+// Live clock
+function updateClock() {
+  const el = document.getElementById('live-time');
+  if (el) el.textContent = new Date().toLocaleTimeString('en-IN', {hour12: false});
+}
+setInterval(updateClock, 1000); updateClock();
+
+// Set today's date on meeting date field
+document.addEventListener('DOMContentLoaded', () => {
+  const md = document.getElementById('meeting-date');
+  if (md) md.value = new Date().toISOString().split('T')[0];
+  populateLoanTable();
+  populateRepaymentBody();
+  populateNACH();
+  drawNPAChart();
+  drawScoreChart();
+  drawCommChart();
+  updateNACHDates();
+  buildConfirmGrid();
+  buildRepaySchedule();
+  buildChecklist();
+});
+
+/* ════════════════════════
+   LOAN TABLE DATA
+════════════════════════ */
+const loanData = [
+  { name:'Meena Devi', id:'SGF-VNS-23-0412', principal:'₹30,000', outstanding:'₹18,200', emi:'₹1,820', nextEmi:'10 Apr 2026', status:'Current', mode:'NACH' },
+  { name:'Sunita Yadav', id:'SGF-VNS-22-0387', principal:'₹25,000', outstanding:'₹8,400', emi:'₹1,540', nextEmi:'12 Apr 2026', status:'Current', mode:'NACH' },
+  { name:'Radha Gupta', id:'SGF-GKP-24-0091', principal:'₹45,000', outstanding:'₹38,000', emi:'₹2,600', nextEmi:'08 Apr 2026', status:'Current', mode:'UPI' },
+  { name:'Pushpa Singh', id:'SGF-LKO-23-0776', principal:'₹20,000', outstanding:'₹6,100', emi:'₹1,250', nextEmi:'15 Apr 2026', status:'Current', mode:'NACH' },
+  { name:'Geeta Kumari', id:'SGF-PTN-24-0204', principal:'₹50,000', outstanding:'₹44,200', emi:'₹2,900', nextEmi:'07 Apr 2026', status:'Overdue', mode:'Cash' },
+  { name:'Anita Patel', id:'SGF-VNS-24-0318', principal:'₹35,000', outstanding:'₹29,800', emi:'₹2,100', nextEmi:'09 Apr 2026', status:'Current', mode:'NACH' },
+  { name:'Kavita Mishra', id:'SGF-GKP-23-0562', principal:'₹15,000', outstanding:'₹4,200', emi:'₹1,050', nextEmi:'11 Apr 2026', status:'Current', mode:'UPI' },
+  { name:'Saroj Devi', id:'SGF-MZF-24-0099', principal:'₹40,000', outstanding:'₹35,600', emi:'₹2,450', nextEmi:'06 Apr 2026', status:'At Risk', mode:'Cash' },
+];
+
+function populateLoanTable() {
+  const tbody = document.getElementById('loan-table-body');
+  tbody.innerHTML = loanData.map(l => `
+    <tr class="expand-row" onclick="this.nextElementSibling.classList.toggle('open')">
+      <td style="padding-left:20px;font-weight:500">${l.name}</td>
+      <td class="mono">${l.id}</td>
+      <td class="mono">${l.principal}</td>
+      <td class="mono">${l.outstanding}</td>
+      <td class="mono">${l.emi}</td>
+      <td><span class="tag ${l.status==='Current'?'tag-green':l.status==='Overdue'?'tag-red':'tag-yellow'}">${l.status}</span></td>
+      <td><span class="tag ${l.mode==='NACH'?'tag-blue':l.mode==='UPI'?'tag-green':'tag-grey'}">${l.mode}</span></td>
+    </tr>
+    <tr class="expand-detail">
+      <td colspan="7" style="padding:12px 20px; background:var(--green-light)">
+        <div style="display:flex;gap:24px;font-size:11px;color:var(--text3)">
+          <span>Next EMI Due: <strong style="color:var(--text)">${l.nextEmi}</strong></span>
+          <span>EMI: <strong style="color:var(--text);font-family:var(--mono)">${l.emi}/mo</strong></span>
+          <span>Outstanding: <strong style="color:var(--text);font-family:var(--mono)">${l.outstanding}</strong></span>
+          ${l.status==='Overdue'?'<span style="color:var(--red)">⚠ Recommend insurance conversation at next visit</span>':''}
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+/* ════════════════════════
+   REPAYMENT CALENDAR
+════════════════════════ */
+const repayData = [
+  { name:'Saroj Devi · JLG-MZF-031', date:'06 Apr 2026', principal:'₹35,600', interest:'₹498', emi:'₹2,450', mode:'Cash', status:'Pending' },
+  { name:'Geeta Kumari · JLG-PTN-017', date:'07 Apr 2026', principal:'₹44,200', interest:'₹620', emi:'₹2,900', mode:'Cash', status:'Overdue' },
+  { name:'Radha Gupta · JLG-VNS-024', date:'08 Apr 2026', principal:'₹38,000', interest:'₹532', emi:'₹2,600', mode:'UPI', status:'Pending' },
+  { name:'Anita Patel · JLG-VNS-024', date:'09 Apr 2026', principal:'₹29,800', interest:'₹417', emi:'₹2,100', mode:'NACH', status:'Scheduled' },
+  { name:'Meena Devi · JLG-VNS-024', date:'10 Apr 2026', principal:'₹18,200', interest:'₹255', emi:'₹1,820', mode:'NACH', status:'Scheduled' },
+  { name:'Sunita Yadav · JLG-VNS-024', date:'12 Apr 2026', principal:'₹8,400', interest:'₹118', emi:'₹1,540', mode:'NACH', status:'Scheduled' },
+];
+
+function populateRepaymentBody() {
+  const tbody = document.getElementById('repayment-body');
+  tbody.innerHTML = repayData.map(r => `
+    <tr>
+      <td style="font-weight:500">${r.name}</td>
+      <td class="mono">${r.date}</td>
+      <td class="mono">${r.principal}</td>
+      <td class="mono">${r.interest}</td>
+      <td class="mono">${r.emi}</td>
+      <td><span class="tag ${r.mode==='NACH'?'tag-blue':r.mode==='UPI'?'tag-green':'tag-grey'}">${r.mode}</span></td>
+      <td><span class="tag ${r.status==='Scheduled'?'tag-blue':r.status==='Pending'?'tag-yellow':'tag-red'}">${r.status}</span></td>
+    </tr>
+  `).join('');
+}
+
+/* ════════════════════════
+   NACH UPCOMING
+════════════════════════ */
+const nachData = [
+  { name:'Anita Patel', detail:'JLG-VNS-024 · SBI NACH', amount:'₹2,100', date:'09 Apr · 09:00', ok:true },
+  { name:'Meena Devi', detail:'JLG-VNS-024 · SBI NACH', amount:'₹1,820', date:'10 Apr · 09:00', ok:true },
+  { name:'Pushpa Singh', detail:'JLG-LKO-041 · BOB NACH', amount:'₹1,250', date:'15 Apr · 09:00', ok:true },
+];
+
+function populateNACH() {
+  const el = document.getElementById('nach-upcoming');
+  el.innerHTML = nachData.map(n => `
+    <div class="nach-auto">
+      <div class="nach-auto-info">
+        <div class="nach-auto-avatar">${n.name[0]}</div>
+        <div>
+          <div class="na-name">${n.name}</div>
+          <div class="na-detail">${n.detail}</div>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div class="na-amount">${n.amount}</div>
+        <div style="font-size:10px;color:${n.ok?'var(--green)':'var(--red)'}">${n.date} · ${n.ok?'✓ Mandate Active':'⚠ Pending'}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ════════════════════════
+   CHARTS
+════════════════════════ */
+function drawNPAChart() {
+  const canvas = document.getElementById('npaChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.offsetWidth || 300, h = 140;
+  canvas.width = w; canvas.height = h;
+  const labels = ['FY24','FY25','FY26E','FY27T','FY28T'];
+  const actual = [7.4, 6.8, 5.8, 3.8, 3.0];
+  const maxV = 9, minV = 0;
+  const padL=30, padR=16, padT=10, padB=28;
+  const cw = w-padL-padR, ch = h-padT-padB;
+  ctx.clearRect(0,0,w,h);
+  // Grid
+  [2,4,6,8].forEach(v => {
+    const y = padT + ch - (v/maxV)*ch;
+    ctx.strokeStyle='rgba(26,107,46,0.1)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(padL+cw,y); ctx.stroke();
+    ctx.fillStyle='rgba(60,100,60,0.5)'; ctx.font='10px Courier New';
+    ctx.fillText(v+'%',4,y+4);
+  });
+  // Line
+  const pts = actual.map((v,i) => [padL + (i/(labels.length-1))*cw, padT + ch - (v/maxV)*ch]);
+  // Area
+  const grad = ctx.createLinearGradient(0,padT,0,padT+ch);
+  grad.addColorStop(0,'rgba(192,57,43,0.15)');
+  grad.addColorStop(1,'rgba(192,57,43,0)');
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], padT+ch);
+  pts.forEach(p => ctx.lineTo(p[0],p[1]));
+  ctx.lineTo(pts[pts.length-1][0], padT+ch);
+  ctx.closePath(); ctx.fillStyle=grad; ctx.fill();
+  // Line stroke
+  ctx.beginPath();
+  pts.forEach((p,i) => i===0?ctx.moveTo(...p):ctx.lineTo(...p));
+  ctx.strokeStyle='#c0392b'; ctx.lineWidth=2; ctx.stroke();
+  // Points
+  pts.forEach((p,i) => {
+    ctx.beginPath(); ctx.arc(p[0],p[1],4,0,Math.PI*2);
+    ctx.fillStyle= i<2?'#c0392b':i===2?'#f5a623':'#1a6b2e';
+    ctx.fill();
+  });
+  // Labels
+  labels.forEach((l,i) => {
+    ctx.fillStyle='rgba(60,100,60,0.6)'; ctx.font='9px Courier New';
+    ctx.textAlign='center';
+    ctx.fillText(l, pts[i][0], h-6);
+  });
+}
+
+function drawScoreChart() {
+  const canvas = document.getElementById('scoreChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const size = Math.min(canvas.offsetWidth || 200, 200);
+  canvas.width = size; canvas.height = 130;
+  const cx = size/2, cy = 70, r = 55;
+  const segments = [
+    {v:0.641, color:'#1a6b2e'},
+    {v:0.283, color:'#f5a623'},
+    {v:0.076, color:'#c0392b'}
+  ];
+  let start = -Math.PI/2;
+  segments.forEach(s => {
+    const end = start + s.v * 2 * Math.PI;
+    ctx.beginPath(); ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,start,end);
+    ctx.closePath(); ctx.fillStyle=s.color; ctx.fill();
+    start = end;
+  });
+  ctx.beginPath(); ctx.arc(cx,cy,r*0.55,0,Math.PI*2);
+  ctx.fillStyle='#ffffff'; ctx.fill();
+  ctx.fillStyle='#1a2a1a'; ctx.font='bold 11px Lato, Arial';
+  ctx.textAlign='center'; ctx.fillText('14.5L', cx, cy-2);
+  ctx.fillStyle='#7a9a7a'; ctx.font='9px Lato, Arial';
+  ctx.fillText('borrowers', cx, cy+10);
+}
+
+function drawCommChart() {
+  const canvas = document.getElementById('commChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.offsetWidth || 280, h = 90;
+  canvas.width = w; canvas.height = h;
+  const months = ['Oct','Nov','Dec','Jan','Feb','Mar'];
+  const vals = [8, 12, 15, 18, 22, 27];
+  const max = 30;
+  const barW = (w - 32) / months.length;
+  ctx.clearRect(0,0,w,h);
+  vals.forEach((v,i) => {
+    const bh = (v/max)*(h-24);
+    const x = 16 + i*barW + barW*.1;
+    const bww = barW*.8;
+    const grad = ctx.createLinearGradient(0,h-24-bh,0,h-24);
+    grad.addColorStop(0,'rgba(26,107,46,0.85)');
+    grad.addColorStop(1,'rgba(26,107,46,0.25)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.roundRect(x, h-24-bh, bww, bh, [3,3,0,0]);
+    ctx.fill();
+    ctx.fillStyle='rgba(60,100,60,0.55)'; ctx.font='9px Courier New';
+    ctx.textAlign='center'; ctx.fillText(months[i], x+bww/2, h-6);
+    ctx.fillStyle='rgba(26,107,46,0.8)'; ctx.font='9px Courier New';
+    ctx.fillText('₹'+v+'L', x+bww/2, h-24-bh-4);
+  });
+}
+
+/* ════════════════════════
+   CUSTOMER LOOKUP
+════════════════════════ */
+let lookupTimer;
+function debounceLookup(val) {
+  clearTimeout(lookupTimer);
+  if (val.length < 3) { document.getElementById('lookup-result').classList.remove('show'); return; }
+  lookupTimer = setTimeout(() => performLookup(val), 400);
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.activeElement.id === 'lookup-input') {
+    performLookup(document.activeElement.value);
+  }
+});
+
+const borrowerDB = [
+  { id:'SGF-VNS-23-0412', name:'Meena Devi', village:'Rampur Khas', cycle:4, principal:'₹30,000', outstanding:'₹18,200', interest:'₹255', nextEmi:'10 Apr 2026', score:782, mode:'NACH', insurance:'Credit-Life Only' },
+  { id:'SGF-VNS-22-0387', name:'Sunita Yadav', village:'Rampur Khas', cycle:5, principal:'₹25,000', outstanding:'₹8,400', interest:'₹118', nextEmi:'12 Apr 2026', score:814, mode:'NACH', insurance:'Credit-Life + PMJJBY' },
+  { id:'SGF-GKP-24-0091', name:'Radha Gupta', village:'Gorakhpur Sadar', cycle:3, principal:'₹45,000', outstanding:'₹38,000', interest:'₹532', nextEmi:'08 Apr 2026', score:741, mode:'UPI', insurance:'Credit-Life Only' },
+];
+
+function performLookup(val) {
+  const q = val.toLowerCase();
+  const match = borrowerDB.find(b => b.name.toLowerCase().includes(q) || b.id.toLowerCase().includes(q) || q.includes('4821') && b.name==='Meena Devi');
+  const el = document.getElementById('lookup-result');
+  if (!match) {
+    el.innerHTML = `<div style="font-size:13px;color:var(--text3);padding:8px">No borrower found for "${val}"</div>`;
+    el.classList.add('show'); return;
+  }
+  const scoreColor = match.score >= 700 ? 'var(--green)' : match.score >= 500 ? 'var(--yellow-solid)' : 'var(--red)';
+  el.innerHTML = `
+    <div class="lr-header">
+      <div class="lr-avatar">${match.name[0]}</div>
+      <div>
+        <div class="lr-name">${match.name}</div>
+        <div class="lr-id">${match.id} · ${match.village}</div>
+      </div>
+      <div style="margin-left:auto;text-align:right">
+        <div style="font-family:var(--mono);font-size:22px;color:${scoreColor}">${match.score}</div>
+        <div style="font-size:10px;color:var(--text3)">Credit Score</div>
+      </div>
+    </div>
+    <div class="lr-grid">
+      <div class="lr-item"><div class="k">Principal Amount</div><div class="v mono">${match.principal}</div></div>
+      <div class="lr-item"><div class="k">Outstanding Balance</div><div class="v mono" style="color:var(--yellow-solid)">${match.outstanding}</div></div>
+      <div class="lr-item"><div class="k">Interest Outstanding</div><div class="v mono">${match.interest}</div></div>
+      <div class="lr-item"><div class="k">Next EMI Date</div><div class="v" style="color:var(--text)">${match.nextEmi}</div></div>
+      <div class="lr-item"><div class="k">Loan Cycle</div><div class="v">Cycle ${match.cycle}</div></div>
+      <div class="lr-item"><div class="k">Collection Mode</div><div class="v"><span class="tag ${match.mode==='NACH'?'tag-blue':'tag-green'}">${match.mode}</span></div></div>
+      <div class="lr-item"><div class="k">Insurance Cover</div><div class="v" style="font-size:12px;color:${match.insurance.includes('+')?'var(--green)':'var(--yellow-solid)'}">${match.insurance}</div></div>
+    </div>`;
+  el.classList.add('show');
+}
+
+/* ════════════════════════
+   ORIGINATION FLOW
+════════════════════════ */
+let currentStep = 1;
+const stepsDone = new Set();
+
+function gotoStep(n) {
+  if (n > 1 && !stepsDone.has(n-1) && n !== currentStep+1 && n > currentStep) {
+    // Don't skip unless already done
+  }
+  document.querySelectorAll('.orig-step').forEach((s,i) => s.classList.toggle('active', i+1 === n));
+  document.querySelectorAll('.step-item').forEach((s,i) => {
+    s.classList.toggle('active', i+1 === n);
+    if (stepsDone.has(i+1)) s.classList.add('done');
+  });
+  currentStep = n;
+  if (n === 5) updateNACHDates();
+  if (n === 6) { buildConfirmGrid(); buildRepaySchedule(); buildChecklist(); }
+}
+
+function markStepDone(n) {
+  stepsDone.add(n);
+  const snum = document.getElementById('snum-'+n);
+  if (snum) snum.textContent = '✓';
+}
+
+// STEP 1: KYC
+function formatAadhaar(el) {
+  let v = el.value.replace(/\D/g,'').substring(0,12);
+  el.value = v.replace(/(\d{4})(?=\d)/g,'$1 ').trim();
+}
+
+function initiateKYC() {
+  const val = document.getElementById('aadhaar-input').value.replace(/\s/g,'');
+  if (val.length < 12) { alert('Please enter a valid 12-digit Aadhaar number.'); return; }
+  const btn = document.getElementById('ekyc-btn');
+  btn.textContent = 'Sending OTP...'; btn.disabled = true;
+  setTimeout(() => {
+    document.getElementById('otp-box').style.display = 'block';
+    btn.textContent = 'Resend OTP';
+    btn.disabled = false;
+    document.getElementById('ekyc-title').textContent = 'OTP Sent';
+    document.getElementById('ekyc-sub').textContent = 'Enter the OTP sent to Aadhaar-linked mobile.';
+  }, 1500);
+}
+
+function verifyOTP() {
+  const otp = document.getElementById('otp-input').value;
+  if (otp.length < 4) { alert('Please enter OTP.'); return; }
+  const box = document.getElementById('ekyc-box');
+  box.classList.add('verified');
+  document.getElementById('ekyc-icon').textContent = '✅';
+  document.getElementById('ekyc-title').textContent = 'Identity Verified';
+  document.getElementById('ekyc-sub').textContent = 'eKYC complete. Borrower data fetched from UIDAI.';
+  document.getElementById('ekyc-btn').style.display = 'none';
+  document.getElementById('otp-box').style.display = 'none';
+  document.getElementById('kyc-verified-panel').style.display = 'block';
+  document.getElementById('step1-next').disabled = false;
+  markStepDone(1);
+}
+
+function updateLoanType() {
+  const lt = document.getElementById('loan-type').value;
+  const note = document.getElementById('renewal-note');
+  note.style.display = lt === 'renewal' ? 'flex' : 'none';
+}
+
+function loadJLG() {
+  document.getElementById('jlg-details').style.display = 'block';
+  markStepDone(2); markStepDone(3);
+}
+
+// STEP 4: SCORING
+function runScoring() {
+  const btn = document.getElementById('score-btn');
+  btn.textContent = 'Running...'; btn.disabled = true;
+  setTimeout(() => {
+    document.getElementById('score-output').style.display = 'block';
+    document.getElementById('step4-next').disabled = false;
+    markStepDone(4);
+    btn.textContent = '✓ Score Computed';
+    btn.style.background = 'var(--green)'; btn.style.color = '#fff';
+  }, 1800);
+}
+
+// STEP 5: NACH dates
+function updateNACHDates() {
+  const startEl = document.getElementById('nach-start');
+  const endEl = document.getElementById('nach-end');
+  const emiEl = document.getElementById('nach-emi-amt');
+  if (!startEl) return;
+  const amt = parseInt(document.getElementById('loan-amount')?.value||30000);
+  const tenure = parseInt(document.getElementById('loan-tenure')?.value||18);
+  const emi = Math.round(amt/tenure * 1.18);
+  if (emiEl) emiEl.textContent = '₹ ' + emi.toLocaleString('en-IN');
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth()+1, 1);
+  const end = new Date(start); end.setMonth(end.getMonth()+tenure);
+  if (startEl) startEl.textContent = start.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+  if (endEl) endEl.textContent = end.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+  markStepDone(5);
+}
+
+// STEP 6: BUILD REVIEW
+function buildConfirmGrid() {
+  const grid = document.getElementById('confirm-grid');
+  if (!grid) return;
+  const amt = document.getElementById('loan-amount')?.value || 30000;
+  const tenure = document.getElementById('loan-tenure')?.value || 18;
+  const emi = Math.round(parseInt(amt)/parseInt(tenure)*1.18);
+  grid.innerHTML = `
+    <div class="cg-item"><div class="k">Loan Amount</div><div class="v">₹${parseInt(amt).toLocaleString('en-IN')}</div></div>
+    <div class="cg-item"><div class="k">Tenure</div><div class="v">${tenure} Months</div></div>
+    <div class="cg-item"><div class="k">Monthly EMI</div><div class="v" style="color:var(--green); font-family:var(--mono)">₹${emi.toLocaleString('en-IN')}</div></div>
+    <div class="cg-item"><div class="k">Loan Purpose</div><div class="v">Agricultural Inputs</div></div>
+    <div class="cg-item"><div class="k">JLG Group</div><div class="v">JLG-VNS-0241</div></div>
+    <div class="cg-item"><div class="k">Collection Mode</div><div class="v"><span class="tag tag-blue">NACH Auto-Debit</span></div></div>
+    <div class="cg-item"><div class="k">Credit Score</div><div class="v" style="color:var(--green);font-family:var(--mono)">782 · Auto-Approved</div></div>
+    <div class="cg-item"><div class="k">eKYC Status</div><div class="v"><span class="tag tag-green">Verified</span></div></div>
+    <div class="cg-item"><div class="k">Geo-Tag</div><div class="v" style="font-size:11px;color:var(--text3)">25.3176°N, 82.9739°E</div></div>
+  `;
+}
+
+function buildRepaySchedule() {
+  const tbody = document.getElementById('repay-schedule-body');
+  if (!tbody) return;
+  const amt = parseInt(document.getElementById('loan-amount')?.value||30000);
+  const tenure = parseInt(document.getElementById('loan-tenure')?.value||18);
+  const emi = Math.round(amt/tenure*1.18);
+  const rows = [1,2,3].map(i => {
+    const d = new Date(); d.setMonth(d.getMonth()+i);
+    const interest = Math.round((amt - emi*0.85*(i-1)) * 0.022);
+    const principal = emi - interest;
+    return `<tr>
+      <td class="mono">${String(i).padStart(2,'0')}</td>
+      <td class="mono">${d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</td>
+      <td class="mono">₹${principal.toLocaleString('en-IN')}</td>
+      <td class="mono">₹${Math.abs(interest).toLocaleString('en-IN')}</td>
+      <td class="mono" style="color:var(--green)">₹${emi.toLocaleString('en-IN')}</td>      <td><span class="tag tag-blue">NACH</span></td>
+    </tr>`;
+  });
+  tbody.innerHTML = rows.join('');
+}
+
+function buildChecklist() {
+  const el = document.getElementById('checklist');
+  if (!el) return;
+  const items = [
+    { ok:true, label:'eKYC verified via UIDAI Aadhaar OTP' },
+    { ok:true, label:'Loan application digitally captured (no paper form)' },
+    { ok:true, label:'JLG group verified — zero delinquency' },
+    { ok:true, label:'Credit score computed: 782 · Auto-Approve' },
+    { ok:true, label:'NACH mandate configured — monthly auto-debit' },
+    { ok:true, label:'Visit geo-tagged and timestamped' },
+    { ok:true, label:'Borrower consent recorded' },
+    { ok:false, label:'Insurance recommendation delivered (pending)' },
+  ];
+  el.innerHTML = items.map(i => `
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px">
+      <span style="color:${i.ok?'var(--green)':'var(--text3)'};font-size:14px">${i.ok?'✅':'⬜'}</span>
+      <span style="color:${i.ok?'var(--text)':'var(--text3)'}">${i.label}</span>
+    </div>`).join('');
+}
+
+function prepareReview() {
+  buildConfirmGrid(); buildRepaySchedule(); buildChecklist();
+  markStepDone(5); markStepDone(6);
+}
+
+function submitLoan() {
+  const btn = document.querySelector('.btn-success');
+  btn.textContent = 'Submitting...'; btn.disabled = true;
+  setTimeout(() => {
+    document.getElementById('review-area').style.display = 'none';
+    const ss = document.getElementById('success-screen');
+    ss.classList.add('show');
+    const id = 'SGF-VNS-' + new Date().getFullYear() + '-' + String(Math.floor(Math.random()*9000)+1000);
+    document.getElementById('generated-loan-id').textContent = id;
+  }, 1400);
+}
+
+function resetFlow() {
+  stepsDone.clear();
+  currentStep = 1;
+  document.querySelectorAll('.orig-step').forEach((s,i) => s.classList.toggle('active', i===0));
+  document.querySelectorAll('.step-item').forEach((s,i) => {
+    s.classList.toggle('active', i===0);
+    s.classList.remove('done');
+    document.getElementById('snum-'+(i+1)).textContent = i+1;
+  });
+  document.getElementById('success-screen').classList.remove('show');
+  document.getElementById('review-area').style.display = 'block';
+  document.getElementById('kyc-verified-panel').style.display = 'none';
+  document.getElementById('otp-box').style.display = 'none';
+  document.getElementById('score-output').style.display = 'none';
+  document.getElementById('ekyc-box').classList.remove('verified');
+  document.getElementById('ekyc-icon').textContent = '🪪';
+  document.getElementById('ekyc-title').textContent = 'Initiate eKYC';
+  document.getElementById('ekyc-sub').textContent = 'Enter Aadhaar number and click to initiate OTP-based verification. Takes <2 minutes.';
+  document.getElementById('ekyc-btn').textContent = 'Initiate eKYC Verification';
+  document.getElementById('ekyc-btn').disabled = false;
+  document.getElementById('ekyc-btn').style.display = '';
+  document.getElementById('step1-next').disabled = true;
+  document.getElementById('step4-next').disabled = true;
+  document.getElementById('jlg-details').style.display = 'none';
+  document.getElementById('aadhaar-input').value = '';
+  document.getElementById('otp-input').value = '';
+}
+
+// Animate NPA bar on load
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('npa-bar').style.width = '68%';
+    document.getElementById('cost-bar').style.width = '55%';
+  }, 300);
+  setTimeout(drawNPAChart, 200);
+  setTimeout(drawScoreChart, 200);
+  setTimeout(drawCommChart, 200);
+});
+</script>
+<!-- FOOTER -->
+<div style="background:var(--accent); color:rgba(255,255,255,0.8); padding:14px 28px; font-size:11px; display:flex; align-items:center; justify-content:space-between; margin-top:8px; border-top:3px solid var(--yellow-solid);">
+  <div style="display:flex; align-items:center; gap:16px;">
+    <span style="font-weight:900; font-size:13px; color:#fff;">SGF</span>
+    <span>© 2026 Saarthi Grameen Finance Ltd. (NBFC-MFI) · CIN: U65991UP2010PTC042831</span
